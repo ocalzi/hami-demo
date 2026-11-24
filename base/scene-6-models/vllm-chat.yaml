@@ -1,0 +1,78 @@
+# HAMi demo, scene 6: qwen3-4b on a HAMi slice of one GPU
+# (12288 MiB, 60% of compute). Inside the pod vLLM sees a card of 12288 MiB,
+# so --gpu-memory-utilization applies to that, not to 24 GB.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vllm-chat
+  namespace: hami-demo
+  labels: {app.kubernetes.io/name: vllm-chat, app.kubernetes.io/part-of: hami-demo}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app.kubernetes.io/name: vllm-chat}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: vllm-chat, app.kubernetes.io/part-of: hami-demo}
+    spec:
+      # Explicit: never fall back to default-scheduler (cannot place gpumem).
+      schedulerName: hami-scheduler
+      containers:
+      - name: vllm
+        image: vllm/vllm-openai:v0.23.0
+        imagePullPolicy: IfNotPresent
+        command: [vllm, serve]
+        args:
+        - Qwen/Qwen3-4B
+        - --served-model-name
+        - qwen3-4b
+        - --host
+        - 0.0.0.0
+        - --port
+        - "8000"
+        - --max-model-len=8192
+        - --max-num-seqs=8
+        - --gpu-memory-utilization=0.90
+        - --enable-auto-tool-choice
+        - --tool-call-parser
+        - hermes
+        - --reasoning-parser
+        - qwen3
+        env:
+        - name: HF_HOME
+          value: /mnt/hfcache
+        ports:
+        - {name: http, containerPort: 8000}
+        resources:
+          requests: {cpu: "1", memory: 10Gi}
+          limits:
+            nvidia.com/gpu: "1"
+            nvidia.com/gpumem: "12288"
+            nvidia.com/gpucores: "60"
+        readinessProbe:
+          httpGet: {path: /health, port: http}
+          periodSeconds: 10
+        startupProbe:
+          httpGet: {path: /health, port: http}
+          initialDelaySeconds: 20
+          periodSeconds: 15
+          failureThreshold: 80
+        volumeMounts:
+        - {name: hfcache, mountPath: /mnt/hfcache}
+        - {name: dshm, mountPath: /dev/shm}
+      volumes:
+      - name: hfcache
+        persistentVolumeClaim: {claimName: hf-cache}
+      - name: dshm
+        emptyDir: {medium: Memory, sizeLimit: 2Gi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vllm-chat
+  namespace: hami-demo
+spec:
+  selector: {app.kubernetes.io/name: vllm-chat}
+  ports:
+  - {name: http, port: 8000, targetPort: http}

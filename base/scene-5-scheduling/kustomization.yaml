@@ -1,0 +1,6 @@
+# Scene 5: with scene 2 running (22 GiB given out) this 8 GiB pod stays Pending until a scene-2 pod is deleted.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: hami-demo
+resources:
+  - too-big.yaml

@@ -1,0 +1,31 @@
+# Scene 4: same benchmark, 20% vs 80% of compute; expect ~1:4 TFLOPS.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: matmul-20
+  namespace: hami-demo
+  labels: {app.kubernetes.io/part-of: hami-demo}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: matmul-20}}
+  template:
+    metadata:
+      labels: {app: matmul-20, app.kubernetes.io/part-of: hami-demo}
+    spec:
+      schedulerName: hami-scheduler
+      containers:
+      - name: matmul-20
+        image: pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime
+        imagePullPolicy: IfNotPresent
+        command: [python3, -u, /scripts/matmul.py]
+        resources:
+          requests: {cpu: 200m, memory: 1Gi}
+          limits:
+            nvidia.com/gpu: "1"
+            nvidia.com/gpumem: "4096"
+            nvidia.com/gpucores: "20"
+        volumeMounts:
+        - {name: scripts, mountPath: /scripts}
+      volumes:
+      - name: scripts
+        configMap: {name: demo-scripts}

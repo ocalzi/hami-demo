@@ -1,0 +1,7 @@
+# Scene 4: same benchmark, 20% vs 80% of compute; expect ~1:4 TFLOPS.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: hami-demo
+resources:
+  - matmul-20.yaml
+  - matmul-80.yaml

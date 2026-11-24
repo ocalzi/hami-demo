@@ -1,0 +1,14 @@
+# Apply first: namespace hami-demo and the scripts used by scenes 2-5 (ConfigMap demo-scripts).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: hami-demo
+resources:
+  - namespace.yaml
+configMapGenerator:
+  - name: demo-scripts
+    files:
+      - scripts/show_and_hold.py
+      - scripts/oom.py
+      - scripts/matmul.py
+generatorOptions:
+  disableNameSuffixHash: true

@@ -1,0 +1,6 @@
+# Scene 3: memory isolation (CUDA OOM at the pod limit).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: hami-demo
+resources:
+  - oom-job.yaml

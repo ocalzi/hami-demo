@@ -1,0 +1,73 @@
+# HAMi demo, scene 6: bge-m3 on a HAMi slice of one GPU
+# (4096 MiB, 20% of compute). Inside the pod vLLM sees a card of 4096 MiB,
+# so --gpu-memory-utilization applies to that, not to 24 GB.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vllm-embed
+  namespace: hami-demo
+  labels: {app.kubernetes.io/name: vllm-embed, app.kubernetes.io/part-of: hami-demo}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app.kubernetes.io/name: vllm-embed}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: vllm-embed, app.kubernetes.io/part-of: hami-demo}
+    spec:
+      # Explicit: never fall back to default-scheduler (cannot place gpumem).
+      schedulerName: hami-scheduler
+      containers:
+      - name: vllm
+        image: vllm/vllm-openai:v0.23.0
+        imagePullPolicy: IfNotPresent
+        command: [vllm, serve]
+        args:
+        - BAAI/bge-m3
+        - --served-model-name
+        - bge-m3
+        - --host
+        - 0.0.0.0
+        - --port
+        - "8000"
+        - --runner=pooling
+        - --max-model-len=8192
+        - --gpu-memory-utilization=0.85
+        env:
+        - name: HF_HOME
+          value: /mnt/hfcache
+        ports:
+        - {name: http, containerPort: 8000}
+        resources:
+          requests: {cpu: "1", memory: 6Gi}
+          limits:
+            nvidia.com/gpu: "1"
+            nvidia.com/gpumem: "4096"
+            nvidia.com/gpucores: "20"
+        readinessProbe:
+          httpGet: {path: /health, port: http}
+          periodSeconds: 10
+        startupProbe:
+          httpGet: {path: /health, port: http}
+          initialDelaySeconds: 20
+          periodSeconds: 15
+          failureThreshold: 80
+        volumeMounts:
+        - {name: hfcache, mountPath: /mnt/hfcache}
+        - {name: dshm, mountPath: /dev/shm}
+      volumes:
+      - name: hfcache
+        persistentVolumeClaim: {claimName: hf-cache}
+      - name: dshm
+        emptyDir: {medium: Memory, sizeLimit: 2Gi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vllm-embed
+  namespace: hami-demo
+spec:
+  selector: {app.kubernetes.io/name: vllm-embed}
+  ports:
+  - {name: http, port: 8000, targetPort: http}

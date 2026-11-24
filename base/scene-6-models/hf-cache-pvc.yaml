@@ -1,0 +1,12 @@
+# Shared Hugging Face cache for the 3 demo models (~10 GB). Downloaded once
+# (dry run), reused on demo day.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: hf-cache
+  namespace: hami-demo
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 30Gi

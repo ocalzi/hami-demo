@@ -1,0 +1,33 @@
+# Scene 3: a 4 GiB slice tries to allocate 6 GiB, 1 GiB at a time; HAMi-core
+# refuses at the limit (CUDA out of memory) while scene 2 pods keep running.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: oom-test
+  namespace: hami-demo
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata:
+      labels: {app.kubernetes.io/part-of: hami-demo}
+    spec:
+      restartPolicy: Never
+      schedulerName: hami-scheduler
+      containers:
+      - name: oom
+        image: pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime
+        imagePullPolicy: IfNotPresent
+        command: [python3, -u, /scripts/oom.py]
+        env:
+        - {name: TARGET_GB, value: "6"}
+        resources:
+          requests: {cpu: 200m, memory: 1Gi}
+          limits:
+            nvidia.com/gpu: "1"
+            nvidia.com/gpumem: "4096"
+        volumeMounts:
+        - {name: scripts, mountPath: /scripts}
+      volumes:
+      - name: scripts
+        configMap: {name: demo-scripts}

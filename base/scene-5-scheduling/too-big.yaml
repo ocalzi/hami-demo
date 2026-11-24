@@ -1,0 +1,32 @@
+# Scene 5: with scene 2 running (22 GiB given out) this 8 GiB pod stays Pending until a scene-2 pod is deleted.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: too-big
+  namespace: hami-demo
+  labels: {app.kubernetes.io/part-of: hami-demo}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: too-big}}
+  template:
+    metadata:
+      labels: {app: too-big, app.kubernetes.io/part-of: hami-demo}
+    spec:
+      schedulerName: hami-scheduler
+      containers:
+      - name: too-big
+        image: pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime
+        imagePullPolicy: IfNotPresent
+        command: [python3, -u, /scripts/show_and_hold.py]
+        env:
+        - {name: HOLD_GB, value: "1"}
+        resources:
+          requests: {cpu: 200m, memory: 1Gi}
+          limits:
+            nvidia.com/gpu: "1"
+            nvidia.com/gpumem: "8192"
+        volumeMounts:
+        - {name: scripts, mountPath: /scripts}
+      volumes:
+      - name: scripts
+        configMap: {name: demo-scripts}

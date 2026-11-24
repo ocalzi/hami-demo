@@ -1,0 +1,8 @@
+# Scene 2: three pods share the GPU; each sees a card the size of its gpumem.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: hami-demo
+resources:
+  - share-small.yaml
+  - share-medium.yaml
+  - share-large.yaml

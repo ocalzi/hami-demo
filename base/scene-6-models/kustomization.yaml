@@ -1,0 +1,17 @@
+# HAMi demo, scene 6: three models sharing one GPU through HAMi.
+# Needs the GPU free (stop any other workload holding it).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - hf-cache-pvc.yaml
+  - vllm-chat.yaml
+  - vllm-embed.yaml
+  - vllm-rerank.yaml
+  - bench-job.yaml
+configMapGenerator:
+  - name: bench-script
+    namespace: hami-demo
+    files:
+      - bench.py=bench-script.py
+generatorOptions:
+  disableNameSuffixHash: true

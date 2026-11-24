@@ -1,0 +1,17 @@
+# DevBE example (single RTX 4090 24 GB, HAMi, k3s): scene-5-scheduling
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../../base/scene-5-scheduling
+patches:
+  # DevBE (k3s + gpu-operator) runs the NVIDIA runtime as a RuntimeClass, not as the default runtime.
+  - target: {kind: Deployment}
+    patch: |-
+      - op: add
+        path: /spec/template/spec/runtimeClassName
+        value: nvidia
+  - target: {kind: Job}
+    patch: |-
+      - op: add
+        path: /spec/template/spec/runtimeClassName
+        value: nvidia

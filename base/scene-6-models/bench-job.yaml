@@ -1,0 +1,34 @@
+# HAMi demo, scene 6 measurements. Not synced by default (kustomize component
+# below is not listed): create it by hand for each phase, e.g.
+#   kubectl -n hami-demo create job bench-all --from=cronjob/bench   (MODE=all)
+# The CronJob is suspended; it only serves as a template.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: bench
+  namespace: hami-demo
+spec:
+  suspend: true
+  schedule: "0 0 31 2 *"
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      ttlSecondsAfterFinished: 3600
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+          - name: bench
+            image: vllm/vllm-openai:v0.23.0
+            imagePullPolicy: IfNotPresent
+            command: [python3, /bench/bench.py]
+            env:
+            - {name: MODE, value: all}
+            - {name: DURATION, value: "60"}
+            resources:
+              requests: {cpu: 500m, memory: 512Mi}
+            volumeMounts:
+            - {name: script, mountPath: /bench}
+          volumes:
+          - name: script
+            configMap: {name: bench-script}

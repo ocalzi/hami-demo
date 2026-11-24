@@ -1,0 +1,33 @@
+# Scene 2: three pods share the GPU; each sees a card the size of its gpumem.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: share-medium
+  namespace: hami-demo
+  labels: {app.kubernetes.io/part-of: hami-demo}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: share-medium}}
+  template:
+    metadata:
+      labels: {app: share-medium, app.kubernetes.io/part-of: hami-demo}
+    spec:
+      schedulerName: hami-scheduler
+      containers:
+      - name: share-medium
+        image: pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime
+        imagePullPolicy: IfNotPresent
+        command: [python3, -u, /scripts/show_and_hold.py]
+        env:
+        - {name: HOLD_GB, value: "4"}
+        resources:
+          requests: {cpu: 200m, memory: 1Gi}
+          limits:
+            nvidia.com/gpu: "1"
+            nvidia.com/gpumem: "8192"
+            nvidia.com/gpucores: "30"
+        volumeMounts:
+        - {name: scripts, mountPath: /scripts}
+      volumes:
+      - name: scripts
+        configMap: {name: demo-scripts}
