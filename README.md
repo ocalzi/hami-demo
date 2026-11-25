@@ -25,6 +25,8 @@ overlays/devbe/       example: k3s + gpu-operator, RTX 4090 24 GB, NVIDIA runtim
 
 - A Kubernetes cluster with HAMi installed (device plugin, scheduler, webhook),
   one NVIDIA GPU with **≥ 24 GB** for the sizes used here (adapt `gpumem` otherwise).
+- Scene order: 1, 2, 5, 3, 4, 6 (see the storyline: a 24 GB card registers a
+  little less than 24,576 MiB).
 - Pods set `schedulerName: hami-scheduler` explicitly: a pod requesting
   `nvidia.com/gpumem` that lands on the default scheduler can never be placed.
 - If the NVIDIA runtime is not the default runtime, add `runtimeClassName`

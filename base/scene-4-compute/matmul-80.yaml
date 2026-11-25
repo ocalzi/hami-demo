@@ -18,6 +18,10 @@ spec:
         image: pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime
         imagePullPolicy: IfNotPresent
         command: [python3, -u, /scripts/matmul.py]
+        env:
+        # Always enforce gpucores, whatever the cluster's gpuCorePolicy (the
+        # chart default only enforces it while other tasks share the GPU).
+        - {name: GPU_CORE_UTILIZATION_POLICY, value: force}
         resources:
           requests: {cpu: 200m, memory: 1Gi}
           limits:
