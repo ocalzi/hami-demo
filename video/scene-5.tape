@@ -23,7 +23,7 @@ Enter
 Wait
 Sleep 2s
 Hide
-Type `sleep 20`
+Type "_h s5_settle"
 Enter
 Wait
 Show
@@ -43,7 +43,7 @@ Enter
 Wait
 Sleep 1s
 Hide
-Type `k wait --for=condition=Ready pod -l app=too-big --timeout=300s >/dev/null`
+Type "_h s5_ready"
 Enter
 Wait
 Show

@@ -16,7 +16,7 @@ Enter
 Wait
 Show
 Hide
-Type `k delete deploy,job --all --wait >/dev/null 2>&1; sleep 15; clear`
+Type "_h s1_reset"
 Enter
 Wait
 Show

@@ -19,7 +19,7 @@ Type "# Scene 3 — a 4 GiB slice tries to allocate 6 GiB, 1 GiB at a time"
 Enter
 Sleep 1.5s
 Hide
-Type `k scale deploy too-big --replicas=0 >/dev/null; k delete job oom-test --ignore-not-found >/dev/null; sleep 15`
+Type "_h s3_reset"
 Enter
 Wait
 Show
@@ -28,7 +28,7 @@ Enter
 Wait
 Sleep 1s
 Hide
-Type `k wait --for=condition=Complete job/oom-test --timeout=300s >/dev/null`
+Type "_h s3_done"
 Enter
 Wait
 Show

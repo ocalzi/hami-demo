@@ -16,7 +16,7 @@ Enter
 Wait
 Show
 Hide
-Type `k delete deploy matmul-20 matmul-80 --ignore-not-found --wait >/dev/null; sleep 10; clear`
+Type "_h s6_reset"
 Enter
 Wait
 Show
@@ -28,7 +28,7 @@ Enter
 Wait
 Sleep 2s
 Hide
-Type `k wait --for=condition=Available deploy/vllm-chat deploy/vllm-embed deploy/vllm-rerank --timeout=900s >/dev/null`
+Type "_h s6_ready"
 Enter
 Wait
 Show

@@ -23,7 +23,7 @@ Enter
 Wait
 Sleep 2s
 Hide
-Type `k wait --for=condition=Available deploy/share-small deploy/share-medium deploy/share-large --timeout=600s >/dev/null; sleep 10`
+Type "_h s2_ready"
 Enter
 Wait
 Show
