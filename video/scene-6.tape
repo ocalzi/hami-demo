@@ -55,6 +55,6 @@ Hide
 Wait
 Show
 Sleep 6s
-Type "# One card, three models, each held to its share"
+Type "# One card, three models: under load each slows down, and p95 latency shows the contention"
 Enter
 Sleep 1.5s

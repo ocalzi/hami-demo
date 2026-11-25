@@ -31,7 +31,7 @@ Type `k get pods -l app=too-big`
 Enter
 Wait
 Sleep 2s
-Type `k get events --field-selector involvedObject.kind=Pod | grep too-big | grep -m1 Insufficient | cut -c1-140`
+Type `why too-big`
 Enter
 Wait
 Sleep 4s

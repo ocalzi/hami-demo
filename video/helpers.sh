@@ -34,3 +34,12 @@ s4_ready()   { $K wait --for=condition=Available deploy/matmul-20 deploy/matmul-
 s4_alone()   { sleep 50; }
 s6_reset()   { $K delete deploy matmul-20 matmul-80 --ignore-not-found --wait; sleep 10; }
 s6_ready()   { $K wait --for=condition=Available deploy/vllm-chat deploy/vllm-embed deploy/vllm-rerank --timeout=900s; }
+
+# Why is the current pod of app $1 not scheduled? Latest scheduler refusal of
+# THIS pod only (events of older pods with the same app are ignored).
+why() {
+  local p; p=$($K get pod -l app=$1 -o jsonpath='{.items[0].metadata.name}')
+  echo "pod $p:"
+  $K get events --field-selector involvedObject.name=$p --sort-by=.lastTimestamp \
+    -o custom-columns='REASON:.reason,MESSAGE:.message' --no-headers | grep -i insufficient | tail -1
+}
