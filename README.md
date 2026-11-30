@@ -19,6 +19,11 @@ base/                 generic manifests (namespace hami-demo)
   scene-5-scheduling/ an 8 GiB pod that does not fit (Pending)
   scene-6-models/     vLLM: Qwen3-4B (12 GiB/60 %), bge-m3, bge-reranker-v2-m3 (4 GiB/20 %) + bench
 overlays/devbe/       example: k3s + gpu-operator, RTX 4090 24 GB, NVIDIA runtime as a RuntimeClass
+argocd/               one manual-sync Argo CD Application per scene (how the demo was run)
+platform/hami/        HAMi Helm values (gpuCorePolicy force) and its Argo CD Application
+platform/monitoring/  scrape jobs: DCGM, HAMi scheduler/device plugin, vLLM
+platform/grafana/     dashboard "HAMi — GPU sharing"
+video/                VHS tapes to record the demo (see video/README.md)
 ```
 
 ## Prerequisites
@@ -44,7 +49,7 @@ kubectl delete -k base/scene-2-sharing
 ```
 
 The demo can also be driven by Argo CD with one manual-sync Application per
-scene (that is how it runs on the `devbe` example).
+scene, which is how it ran on the `devbe` example: see [argocd/README.md](argocd/README.md).
 
 Scenes 2–5 use `pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime`; scene 6 uses
 `vllm/vllm-openai:v0.23.0`. Pre-pull both before a live demo.

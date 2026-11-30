@@ -1,0 +1,16 @@
+# HAMi demo, scene-3-oom: a 4 GiB slice allocates up to 6 GiB (OOM at the limit).
+# Manual sync only: scenes share one GPU and run in order (1, 2, 5, 3, 4, 6).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: hami-demo-scene-3-oom
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: REPO_URL
+    targetRevision: main
+    path: overlays/devbe/scene-3-oom
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: hami-demo

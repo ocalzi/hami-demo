@@ -1,0 +1,16 @@
+# HAMi demo, common: namespace hami-demo and the demo scripts. Sync first.
+# Manual sync only: scenes share one GPU and run in order (1, 2, 5, 3, 4, 6).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: hami-demo-common
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: REPO_URL
+    targetRevision: main
+    path: overlays/devbe/common
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: hami-demo

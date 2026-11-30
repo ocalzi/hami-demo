@@ -1,0 +1,16 @@
+# HAMi demo, scene-2-sharing: three pods sharing the GPU (4/8/10 GiB, 20/30/50 %).
+# Manual sync only: scenes share one GPU and run in order (1, 2, 5, 3, 4, 6).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: hami-demo-scene-2-sharing
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: REPO_URL
+    targetRevision: main
+    path: overlays/devbe/scene-2-sharing
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: hami-demo

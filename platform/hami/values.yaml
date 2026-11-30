@@ -1,0 +1,20 @@
+# HAMi Helm values used for the demo (chart hami 2.11.0, https://project-hami.github.io/HAMi/).
+# Tested on k3s 1.36 + NVIDIA gpu-operator, one RTX 4090.
+devices:
+  nvidia:
+    # gpu-operator installs the NVIDIA runtime as a RuntimeClass, not as the
+    # default runtime: HAMi's webhook sets it on GPU pods.
+    runtimeClassName: nvidia
+    # Enforce nvidia.com/gpucores at all times. The chart default ("default") is
+    # work-conserving: the quota only applies while other tasks share the GPU, so a
+    # 20 % pod alone uses the whole card (measured 150 vs 34 TFLOPS). Scene 4 also
+    # sets GPU_CORE_UTILIZATION_POLICY=force on its pods, so it works either way.
+    gpuCorePolicy: force
+    # deviceSplitCount: 10   # chart default: up to 10 containers per GPU (slots)
+scheduler:
+  kubeScheduler:
+    # Match the cluster's Kubernetes minor version.
+    image:
+      registry: registry.k8s.io
+      repository: kube-scheduler
+      tag: v1.36.1

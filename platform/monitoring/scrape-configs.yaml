@@ -1,0 +1,70 @@
+# Prometheus/vmagent scrape jobs for the demo's metrics (from the tested setup).
+# Add them to your agent's scrape_configs; label your cluster with an external
+# label "cluster" (the Grafana dashboard filters on it).
+#  - dcgm:               physical GPU (NVIDIA gpu-operator dcgm-exporter)
+#  - hami-scheduler:     slices allocated (hami_gpu_*, hami_vgpu_*_allocated*)
+#  - hami-device-plugin: slices used (hami_vgpu_memory_*, hami_container_device_*)
+#  - vllm:               scene 6 models (vllm:*)
+# HAMi endpoints are matched by port NAME: keep rules see endpoint ports
+# (9395 / 9394), not the Service ports (31993 / 31992).
+scrape_configs:
+- job_name: dcgm
+  kubernetes_sd_configs:
+  - role: endpoints
+    namespaces:
+      names:
+      - gpu-operator
+  relabel_configs:
+  - source_labels:
+    - __meta_kubernetes_service_name
+    regex: nvidia-dcgm-exporter
+    action: keep
+  - target_label: job
+    replacement: dcgm
+- job_name: hami-scheduler
+  kubernetes_sd_configs:
+  - role: endpoints
+    namespaces:
+      names:
+      - hami-system
+  relabel_configs:
+  - source_labels:
+    - __meta_kubernetes_service_name
+    - __meta_kubernetes_endpoint_port_name
+    regex: hami-scheduler;monitor
+    action: keep
+  - target_label: job
+    replacement: hami-scheduler
+- job_name: hami-device-plugin
+  kubernetes_sd_configs:
+  - role: endpoints
+    namespaces:
+      names:
+      - hami-system
+  relabel_configs:
+  - source_labels:
+    - __meta_kubernetes_service_name
+    - __meta_kubernetes_endpoint_port_name
+    regex: hami-device-plugin-monitor;monitorport
+    action: keep
+  - target_label: job
+    replacement: hami-device-plugin
+- job_name: vllm
+  kubernetes_sd_configs:
+  - role: endpoints
+  relabel_configs:
+  - source_labels:
+    - __meta_kubernetes_service_name
+    regex: (vllm-.*|.*-vllm)
+    action: keep
+  - source_labels:
+    - __meta_kubernetes_namespace
+    target_label: namespace
+  - source_labels:
+    - __meta_kubernetes_service_name
+    target_label: service
+  - source_labels:
+    - __meta_kubernetes_pod_name
+    target_label: pod
+  - target_label: job
+    replacement: vllm
