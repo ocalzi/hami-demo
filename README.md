@@ -7,6 +7,7 @@ pipeline from a single card.
 
 - **Storyline, isolation comparison and conclusion:** [docs/storyline.md](docs/storyline.md)
 - **Measured results:** [results/](results/)
+- **Recording (≈2 min, scenes 1, 2, 5, 3, 4, 6):** [video/hami-demo.mp4](video/hami-demo.mp4)
 
 ## Layout
 
@@ -23,7 +24,7 @@ argocd/               one manual-sync Argo CD Application per scene (how the dem
 platform/hami/        HAMi Helm values (gpuCorePolicy force) and its Argo CD Application
 platform/monitoring/  scrape jobs: DCGM, HAMi scheduler/device plugin, vLLM
 platform/grafana/     dashboard "HAMi — GPU sharing"
-video/                VHS tapes to record the demo (see video/README.md)
+video/                VHS tapes to record the demo, and the recording hami-demo.mp4
 ```
 
 ## Prerequisites

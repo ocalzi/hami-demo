@@ -4,6 +4,10 @@ One [VHS](https://github.com/charmbracelet/vhs) tape per scene, played in the
 tested order 1, 2, 5, 3, 4, 6 against a real cluster. Long waits (image pulls,
 vLLM start-up, benches) run hidden, so the clips only show commands and results.
 
+The recorded result is [hami-demo.mp4](hami-demo.mp4) (113 s, devbe example).
+`record.sh` writes to `video/out/` (ignored); copy `video/out/hami-demo.mp4`
+here to update it.
+
 ## Requirements
 `vhs` (≥ 0.12), `ttyd`, `ffmpeg`, `jq`, `kubectl` logged in to the cluster.
 Ubuntu 24.04:
